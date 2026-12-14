@@ -14,7 +14,6 @@ st.set_page_config(
 
 st.title("🔎 Talent Market Scout")
 st.caption("AI-powered hiring market research using real job market data.")
-
 st.divider()
 
 
@@ -104,7 +103,6 @@ if st.session_state.thread_id is None:
                     if "__interrupt__" in result:
                         st.session_state.paused = True
                         st.rerun()
-
                     else:
                         show_result(result)
 
@@ -146,21 +144,34 @@ if st.session_state.paused:
 
                 answers = {}
 
-                for question in questions:
+                for index, question in enumerate(questions):
 
-                    answer = st.text_input(question)
+                    answer = st.text_input(
+                        question,
+                        key=f"clarification_answer_{index}"
+                    )
 
-                    if "role" in question.lower():
+                    normalized = question.lower()
+
+                    # Identify which field the question is asking about
+                    if any(word in normalized for word in [
+                        "role", "specialization", "engineering",
+                        "development", "developer"
+                    ]):
                         answers["role"] = answer
 
-                    elif "location" in question.lower():
+                    elif any(word in normalized for word in [
+                        "location", "city", "region", "country"
+                    ]):
                         answers["location"] = answer
 
                 submitted = st.form_submit_button("Submit Answers")
 
                 if submitted:
 
-                    if not all(value.strip() for value in answers.values()):
+                    if not answers or not all(
+                        value.strip() for value in answers.values()
+                    ):
                         st.warning("Please answer all the questions.")
 
                     else:
@@ -171,7 +182,12 @@ if st.session_state.paused:
 
             st.header("Review Search Plan")
 
-            st.info(interrupt_data.get("message", "Please review the plan."))
+            st.info(
+                interrupt_data.get(
+                    "message",
+                    "Please review the plan."
+                )
+            )
 
             st.write("**Job titles to search:**")
 
