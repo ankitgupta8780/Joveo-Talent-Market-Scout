@@ -1,0 +1,8 @@
+langgraph
+langchain
+langchain-google-genai
+google-genai
+pydantic
+python-dotenv
+requests
+streamlit
